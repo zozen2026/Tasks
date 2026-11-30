@@ -177,6 +177,31 @@
       min-height: 200px;
     }
 
+    /* Experimental Ad Test Banner */
+    .ad-test-box {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff7ed;
+      border: 1px dashed #fb923c;
+      font-size: 0.85rem;
+      color: #9a3412;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+    .ad-test-box.fallback {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+    .ad-test-box.loaded {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+
     /* Modal Overlay */
     .modal-overlay {
       display: none;
@@ -256,6 +281,12 @@
         </div>
       </div>
       <textarea id="noteBody" class="note-body-input" placeholder="Type your notes freely here..." oninput="saveCurrentNote()"></textarea>
+
+      <!-- منطقة إعلان تجريبية (للاختبار فقط) -->
+      <div id="ad-test-box" class="ad-test-box">
+        <span id="ad-test-status">Test Ad Slot: Checking ad script...</span>
+        <small style="opacity: 0.75;">Demo / Test Only</small>
+      </div>
     </div>
   </div>
 
@@ -392,6 +423,44 @@
 
     function openDonateModal() { document.getElementById('donateModal').style.display = 'flex'; }
     function closeDonateModal() { document.getElementById('donateModal').style.display = 'none'; }
+
+    // =========================================================================
+    // اختبار فحص الإعلانات التجريبي (AdBlock & Offline Detection)
+    // =========================================================================
+    function runAdBlockTest(scriptUrl) {
+      const box = document.getElementById('ad-test-box');
+      const statusEl = document.getElementById('ad-test-status');
+      if (!box || !statusEl) return;
+
+      const s = document.createElement('script');
+      s.src = scriptUrl;
+      s.async = true;
+
+      s.onload = () => {
+        statusEl.textContent = 'Test Ad Slot: Ad script loaded normally.';
+        box.classList.remove('fallback');
+        box.classList.add('loaded');
+      };
+
+      s.onerror = () => {
+        statusEl.textContent = 'Test Ad Slot: Blocked or unreachable — fallback UI active.';
+        box.classList.remove('loaded');
+        box.classList.add('fallback');
+      };
+
+      document.head.appendChild(s);
+    }
+
+    window.addEventListener('load', () => {
+      const box = document.getElementById('ad-test-box');
+      const statusEl = document.getElementById('ad-test-status');
+      if (navigator.onLine) {
+        runAdBlockTest('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
+      } else if (box && statusEl) {
+        statusEl.textContent = 'Test Ad Slot: Offline mode (PWA).';
+        box.classList.add('fallback');
+      }
+    });
   </script>
 </body>
 </html>
